@@ -6,6 +6,7 @@ import { activate, deactivate, setHeartbeatMode, sync } from "./activation";
 import { SoulSpecLoader } from "./loader";
 import type { LoadedSoul } from "./loader";
 import { ActiveSoulPersistence } from "./persistence";
+import { printableText } from "./printable-text";
 import { RuleFile } from "./rule-file";
 import { RULE_CAP_BYTES, ruleSize } from "./rule-text";
 import { hasText } from "./types";
@@ -17,9 +18,6 @@ const HeartbeatModeArgumentSchema = S.Union([
   S.Literals(["off", "lite", "full"]),
   S.NumberFromString.check(S.isInt(), S.isGreaterThan(0)),
 ]);
-
-const printableText = (text: string) =>
-  text.replaceAll(/(?![\n\t])\p{Cc}/gu, "");
 
 const print = (lines: readonly string[]) =>
   Console.log(printableText(lines.join("\n")));

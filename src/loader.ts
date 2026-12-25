@@ -6,8 +6,8 @@ import { SoulLoadError } from "./errors";
 import {
   expandHome,
   parseManifest,
-  readJsonFile,
   readSoulFile,
+  readSoulJson,
 } from "./services/soul-fs";
 import { hasText } from "./types";
 import type { SoulManifest, WritableSoulManifestProps } from "./types";
@@ -115,16 +115,15 @@ const scanFolders = (fs: FileSystem) =>
   });
 
 const hasManifestName = (fs: FileSystem, path: string, name: string) =>
-  readJsonFile(fs, `${path}/soul.json`).pipe(
+  readSoulJson(fs, path).pipe(
     Effect.flatMap(S.decodeUnknownEffect(S.Struct({ name: S.Literal(name) }))),
     Effect.isSuccess
   );
 
 const readSoul = (fs: FileSystem, key: string, path: string, level: number) =>
   Effect.gen(function* readManifestAndTexts() {
-    const manifestPath = `${path}/soul.json`;
-    const raw = yield* readJsonFile(fs, manifestPath);
-    const manifest = yield* parseManifest(raw, manifestPath);
+    const raw = yield* readSoulJson(fs, path);
+    const manifest = yield* parseManifest(raw, `${path}/soul.json`);
 
     const readAndSet = (field: keyof WritableSoulManifestProps, file: string) =>
       Effect.gen(function* setText() {

@@ -1,4 +1,4 @@
-#!/usr/bin/env bun
+#!/usr/bin/env -S bun --config=/dev/null --no-env-file
 import { text } from "node:stream/consumers";
 
 import { runMain } from "@effect/platform-node/NodeRuntime";

@@ -218,6 +218,27 @@ describe("the files of a soul", () => {
     );
   });
 
+  it("are not read when soul.json is a link that leads out of the folder", async () => {
+    const files = {
+      "~/private/secret.json": JSON.stringify({ name: "secret" }),
+      [`${ZEN}/SOUL.md`]: "Breathe.",
+    };
+
+    const { at, list, loadError, warnings } = openLoader(files);
+
+    fs.symlinkSync(at("~/private/secret.json"), at(`${ZEN}/soul.json`));
+
+    const message = `Failed to read ${at(ZEN)}/soul.json: a link leads out of the soul folder`;
+
+    await expect(loadError("zen")).resolves.toHaveProperty("message", message);
+    await expect(loadError("secret")).resolves.toHaveProperty(
+      "message",
+      'Soul "secret" not found'
+    );
+    await expect(list()).resolves.toStrictEqual([]);
+    expect(warnings).toStrictEqual([[`[loader] ${message}`, {}]]);
+  });
+
   it("are not read from a pipe", async () => {
     const { at, load, loadError } = openLoader({ [`${ZEN}/soul.json`]: "{}" });
     movePipeTo(at(`${ZEN}/SOUL.md`));
@@ -231,7 +252,7 @@ describe("the files of a soul", () => {
 
   it("may be links that stay in the folder, which may be a link too", async () => {
     const { at, load } = openLoader({
-      "~/dev/zen/soul.json": JSON.stringify({
+      "~/dev/zen/docs/manifest.json": JSON.stringify({
         files: { style: "links/style.md" },
       }),
       "~/dev/zen/docs/soul.md": "Breathe.",
@@ -241,6 +262,7 @@ describe("the files of a soul", () => {
 
     fs.mkdirSync(at("~/.pi/agent/souls"), { recursive: true });
     fs.symlinkSync(at("~/dev/zen"), at(ZEN));
+    fs.symlinkSync("docs/manifest.json", at("~/dev/zen/soul.json"));
     fs.symlinkSync("docs/soul.md", at("~/dev/zen/SOUL.md"));
     fs.symlinkSync(at(`${ZEN}/docs/identity.md`), at("~/dev/zen/IDENTITY.md"));
     fs.symlinkSync("docs", at("~/dev/zen/links"));

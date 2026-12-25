@@ -30,6 +30,6 @@ A Stryker worker leaves out `test/`, so only the unit tests in `src/` can detect
 
 ## A static mutant can end in a runtime error
 
-A static mutant is in code that runs while a module loads. Some of them stop the module from loading, so no test can start. In `src/types.ts`, `lenient`, `lenientList`, `nonEmptyText` and `deviceMap` build schemas at that time. For each of them, one mutant returns nothing in place of the schema. In `src/logger.ts`, one mutant makes `stderrLogger` without its streams.
+A static mutant is in code that runs while a module loads. Some of them stop the module from loading, so no test can start. In `src/types.ts`, `lenient`, `lenientList`, `nonEmptyText` and `deviceMap` build schemas at that time. For each of them, one mutant returns nothing in place of the schema.
 
 Stryker calls this a runtime error and leaves it out of the score. A test cannot change that. The mutant does not go unseen, because the plugin would not start with such a change. So `ci` allows a runtime error of a static mutant, and fails on every other one.

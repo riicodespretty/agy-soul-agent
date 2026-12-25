@@ -9,7 +9,7 @@ One soul is active at a time, for all projects. The plugin does not change `~/.g
 
 ## Install
 
-You need [Bun](https://bun.sh). `bun` must be on the `PATH` of the shell or the app that starts `agy`, because the `/soul` commands and the heartbeats run with it.
+You need [Bun](https://bun.sh) 1.3.3 or later. `bun` must be on the `PATH` of the shell or the app that starts `agy`, because the `/soul` commands and the heartbeats run with it.
 
 Install the plugin from GitHub:
 
@@ -57,14 +57,16 @@ A change of the persona loads in a new session. A session that is already open k
 The same commands work in a terminal, where `use <name>` activates a soul:
 
 ```bash
-bun ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs list
-bun ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs use bodhisattva-coder --level 3 --heartbeat lite
-bun ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs info
-bun ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs info --full
-bun ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs heartbeat full
-bun ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs sync
-bun ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs clear
+bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs list
+bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs use bodhisattva-coder --level 3 --heartbeat lite
+bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs info
+bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs info --full
+bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs heartbeat full
+bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs sync
+bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs clear
 ```
+
+Keep the two flags. Without them, Bun runs the `preload` scripts of a `bunfig.toml` in the working folder and loads its `.env`, so a project that you cloned could run its own code.
 
 ## Search folders
 

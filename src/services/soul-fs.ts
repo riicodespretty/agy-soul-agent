@@ -88,24 +88,23 @@ const readRegularFile = (fs: FileSystem, realPath: string, path: string) =>
     )
   );
 
+const parseJson = (path: string) => (content: string) =>
+  Effect.try({
+    try: () => S.decodeUnknownSync(S.Json)(JSON.parse(content)),
+    catch: (cause) =>
+      new ManifestParseError({
+        message: `Failed to parse ${path}: ${String(cause)}`,
+        path,
+        cause,
+      }),
+  });
+
 /**
  * Read a JSON file and return its value as `S.Json`.
  * Only the JSON syntax is checked. Callers decode the shape with their own schema.
  */
-export const readJsonFile = (fs: FileSystem, soulPath: string) =>
-  readRegularFile(fs, soulPath, soulPath).pipe(
-    Effect.flatMap((content) =>
-      Effect.try({
-        try: () => S.decodeUnknownSync(S.Json)(JSON.parse(content)),
-        catch: (cause) =>
-          new ManifestParseError({
-            message: `Failed to parse ${soulPath}: ${String(cause)}`,
-            path: soulPath,
-            cause,
-          }),
-      })
-    )
-  );
+export const readJsonFile = (fs: FileSystem, path: string) =>
+  readRegularFile(fs, path, path).pipe(Effect.flatMap(parseJson(path)));
 
 /**
  * Read the text of `file`, a path in the soul `folder`.
@@ -133,3 +132,9 @@ export const readSoulFile = (fs: FileSystem, folder: string, file: string) => {
     )
   );
 };
+
+/** Read the JSON value of `soul.json` in the soul `folder`, with the checks of `readSoulFile`. */
+export const readSoulJson = (fs: FileSystem, folder: string) =>
+  readSoulFile(fs, folder, "soul.json").pipe(
+    Effect.flatMap(parseJson(`${folder}/soul.json`))
+  );

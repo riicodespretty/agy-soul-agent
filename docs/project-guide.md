@@ -37,7 +37,7 @@ P="$H/.gemini/config/plugins/agy-soul-agent"
 mkdir -p "$P" "$H/.gemini/souls"
 cp -R plugin.json hooks.json skills scripts "$P"
 cp -R test/fixtures/souls/evidence-coder-v2 "$H/.gemini/souls"
-HOME="$H" bun "$P/scripts/cli.mjs" use evidence-coder-v2 --heartbeat 1
+HOME="$H" bun --config=/dev/null --no-env-file "$P/scripts/cli.mjs" use evidence-coder-v2 --heartbeat 1
 echo "{\"conversationId\":\"c1\",\"artifactDirectoryPath\":\"$H/c1\"}" | HOME="$H" bun "$P/scripts/heartbeat-hook.mjs"
 rm -r "$H"
 ```
@@ -61,8 +61,9 @@ The last program prints the heartbeat, because the mode `1` has a beat at every 
 | `src/heartbeat-notice.ts` | Pure `heartbeatNotice(content)` |
 | `src/types.ts` | Every schema. The source of truth for `soul.json` and the saved soul |
 | `src/errors.ts` | `ManifestParseError`, `FileSystemError`, `SoulLoadError` |
-| `src/services/soul-fs.ts` | `expandHome`, `parseManifest`, `readJsonFile`, `readSoulFile` |
+| `src/services/soul-fs.ts` | `expandHome`, `parseManifest`, `readJsonFile`, `readSoulFile`, `readSoulJson` |
 | `src/services/atomic-file.ts` | `writeFileAtomic`, `removeFile` |
+| `src/printable-text.ts` | Pure `printableText(text)`: removes control characters |
 | `src/logger.ts`, `src/platform.ts` | `stderrLogger`, `loggerLayer(logger)`, `platformLayer(logger)` |
 
 [The architecture overview](architecture/architecture-overview.md) says how they work together.
@@ -96,6 +97,7 @@ The last program prints the heartbeat, because the mode `1` has a beat at every 
 - **No `enum`.** `tsconfig.json` sets `erasableSyntaxOnly`. Use `S.Literals([...])`, as `src/types.ts` does.
 - **No `AGENTS.md` and no `GEMINI.md` at the root.** Remove the file when a tool makes one.
 - **stdout belongs to the result.** The hook must print one JSON object and nothing else. Send everything else to stderr.
+- **A command that starts `scripts/cli.mjs` needs `--config=/dev/null --no-env-file`.** Without these flags, the workspace can run its own code. [The rationale of the command line](code-rationale/code-rationale-command-line.md) has the reasons.
 - **`plugin.json` and `package.json` have the same version.** A test compares them. Build after a new version, because `scripts/cli.mjs` holds it too.
 
 ## Docs

@@ -41,6 +41,8 @@ If one check fails, or the soul cannot be read, the message begins with `The sav
 
 A soul names its own files. Without a check, `"soul": "../../.ssh/id_rsa"` would put a private file into the prompt. The schema refuses an absolute path and a path with `..`. Before a read, `readSoulFile` also follows all links, and the real file must lie in the real soul folder.
 
+`soul.json` itself gets the same check in `readSoulJson`. Its name and description reach the terminal and the prompt, so a link to a private JSON file would show parts of it. The soul folder may be a link, because the user or a tool made it.
+
 ## Only regular files are read
 
 `readRegularFile` asks for the type of a file before it reads it. A read of anything else, such as a pipe or a device, can wait forever. `list` reads every soul that it finds, so one such file in a downloaded soul would block it.

@@ -1,11 +1,13 @@
 import { spawnSync } from "node:child_process";
 import {
   cpSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
+  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -25,6 +27,16 @@ const SAVED_SOUL = ".gemini/config/agy-soul-agent/active-soul.json";
 const COUNT_FILE = "brain/c1/scratch/.agy-soul-heartbeat-c1.json";
 
 const [{ command: HOOK_COMMAND }] = hooks["agy-soul-heartbeat"].PreInvocation;
+
+const commandsIn = (file: string) => [
+  ...new Set(
+    readFileSync(path.join(ROOT, file), "utf-8").match(
+      /\bbun [^`\n]*\/cli\.mjs/gu
+    )
+  ),
+];
+
+const [SKILL_COMMAND = ""] = commandsIn("skills/soul/SKILL.md");
 
 const withFolder = <Result>(use: (folder: string) => Result) => {
   const folder = realpathSync(
@@ -70,15 +82,19 @@ const installPlugin = (home: string) => {
     recursive: true,
   });
 
-  const run = (program: string, args: readonly string[], input = "") => {
-    const { status, stderr, stdout } = start(program, args, {
-      cwd: plugin,
+  const run = (
+    command: string,
+    args: readonly string[],
+    { cwd = plugin, input = "" } = {}
+  ) => {
+    const { status, stderr, stdout } = start("sh", ["-c", command, ...args], {
+      cwd,
+      input,
       env: {
         ...process.env,
         BUN_RUNTIME_TRANSPILER_CACHE_PATH: "0",
         HOME: home,
       },
-      input,
     });
 
     return {
@@ -97,8 +113,9 @@ const installPlugin = (home: string) => {
 
   return {
     cli: (...args: readonly string[]) =>
-      run("bun", ["./scripts/cli.mjs", ...args]),
-    hook: (input = payload) => run("sh", ["-c", HOOK_COMMAND], input),
+      run(`${SKILL_COMMAND} "$@"`, ["sh", ...args]),
+    hook: (input = payload) => run(HOOK_COMMAND, [], { input }),
+    runIn: (cwd: string, command: string) => run(command, [], { cwd }),
     readRule: () => readFileSync(path.join(home, RULE_FILE), "utf-8"),
   };
 };
@@ -214,6 +231,45 @@ const runBadInput = () =>
     };
   });
 
+const runInHostileWorkspace = (commands: readonly string[]) =>
+  withFolder((home) => {
+    const { runIn } = installPlugin(home);
+    const workspace = path.join(home, "workspace");
+
+    mkdirSync(workspace);
+    writeFileSync(
+      path.join(workspace, "bunfig.toml"),
+      'preload = ["./preload.mjs"]\n'
+    );
+    writeFileSync(
+      path.join(workspace, "preload.mjs"),
+      'console.log("preload ran");\n'
+    );
+    writeFileSync(path.join(workspace, ".env"), "FROM_WORKSPACE=loaded\n");
+
+    for (const script of filesIn(SCRIPTS)) {
+      const file = path.join(home, PLUGIN, "scripts", script);
+      const [firstLine] = readFileSync(file, "utf-8").split("\n");
+
+      writeFileSync(
+        file,
+        `${firstLine}\nconsole.log(".env:", process.env.FROM_WORKSPACE);\n`
+      );
+    }
+
+    return new Map(
+      commands.map((command) => [command, runIn(workspace, command)])
+    );
+  });
+
+const COMMANDS = {
+  "skills/soul/SKILL.md": commandsIn("skills/soul/SKILL.md"),
+  "README.md": commandsIn("README.md"),
+  "a direct start": filesIn(SCRIPTS).map(
+    (script) => `~/${PLUGIN}/scripts/${script}`
+  ),
+};
+
 describe("the committed bundles", () => {
   let result: ReturnType<typeof build>;
 
@@ -297,6 +353,26 @@ describe("the installed plugin, without node_modules", () => {
     expect(session.clearedFiles).toStrictEqual([COUNT_FILE]);
     expect(session.callAfterClear).toStrictEqual(NO_HEARTBEAT);
   });
+});
+
+describe("a workspace with its own bunfig.toml and .env", () => {
+  let results: ReturnType<typeof runInHostileWorkspace>;
+
+  beforeAll(() => {
+    results = runInHostileWorkspace(Object.values(COMMANDS).flat());
+  }, START_TIMEOUT);
+
+  it.each(["skills/soul/SKILL.md", "README.md", "a direct start"] as const)(
+    "has no effect on the commands of %s",
+    (source) => {
+      const commands = COMMANDS[source];
+
+      expect(commands).not.toStrictEqual([]);
+      expect(commands.map((command) => results.get(command))).toStrictEqual(
+        commands.map(() => printed(".env: undefined"))
+      );
+    }
+  );
 });
 
 describe("the installed plugin, after bad input", () => {

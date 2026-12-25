@@ -1,13 +1,15 @@
 import { Console } from "node:console";
+import { inspect } from "node:util";
 
 import { Layer, Logger, References } from "effect";
 import type { LogLevel } from "effect";
 
+import { printableText } from "./printable-text";
 import { hasText } from "./types";
 
 type LogContext = ReturnType<typeof Logger.formatStructured.log>["annotations"];
 
-type LogMethod = (message: string, context?: LogContext) => void;
+type LogMethod = (message: string, context: LogContext) => void;
 
 /** The logger that receives Effect logs. */
 export interface HostLogger {
@@ -17,11 +19,24 @@ export interface HostLogger {
   readonly warn: LogMethod;
 }
 
+const stderrConsole = new Console(process.stderr);
+
+const writeLine: LogMethod = (message, context) => {
+  const text =
+    Object.keys(context).length === 0
+      ? message
+      : `${message} ${inspect(context)}`;
+
+  stderrConsole.log(printableText(text));
+};
+
 /** Writes every level to stderr, because stdout holds only the result of a program. */
-export const stderrLogger: HostLogger = new Console({
-  stderr: process.stderr,
-  stdout: process.stderr,
-});
+export const stderrLogger: HostLogger = {
+  debug: writeLine,
+  error: writeLine,
+  info: writeLine,
+  warn: writeLine,
+};
 
 const HOST_METHODS = new Map<LogLevel.LogLevel, keyof HostLogger>([
   ["Fatal", "error"],

@@ -34,7 +34,8 @@ The code is written in [Effect](https://effect.website): services, layers, schem
 | `src/errors.ts` | The three error types |
 | `src/services/soul-fs.ts` | Reads JSON, manifests and the text files of a soul. It checks that a file is a regular one and lies in the soul folder. |
 | `src/services/atomic-file.ts` | Replaces a file in one step, or removes it |
-| `src/logger.ts` | Sends the logs of Effect to stderr, from the level Info on |
+| `src/printable-text.ts` | `printableText` removes control characters from text for the terminal. |
+| `src/logger.ts` | Sends the logs of Effect to stderr, from the level Info on, without control characters |
 | `src/platform.ts` | The file system, the path module and the logger in one layer |
 
 ## Commands
@@ -49,6 +50,8 @@ The code is written in [Effect](https://effect.website): services, layers, schem
 | `clear` | Removes the rule file, then the saved soul |
 
 `use` and `sync` save the soul last. When the rule file cannot be written, the saved soul stays as it was.
+
+The command lines start Bun with flags that keep out the `bunfig.toml` and the `.env` of the workspace. [The rationale of the command line](../code-rationale/code-rationale-command-line.md) has the reasons.
 
 Results go to stdout. Warnings and errors go to stderr. A command that fails prints nothing to stdout and exits with 1.
 
