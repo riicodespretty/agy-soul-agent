@@ -48,6 +48,7 @@ describe("SoulSpecLoader.loadSaved", () => {
       const error = await loadSavedError("zen", origin);
 
       expect(error).toBeInstanceOf(SoulLoadError);
+      expect(error).toHaveProperty("_tag", "SoulLoadError");
       expect(error.message).toBe(
         `${REFUSAL} ${origin} is not in a search folder of this session`
       );
@@ -159,9 +160,10 @@ describe("SoulSpecLoader.loadSaved", () => {
     fs.mkdirSync(path.dirname(link), { recursive: true });
     fs.symlinkSync(at("~/dev/one"), link);
 
-    expect(textsOf(await loadSaved("zen", link))).toStrictEqual({
-      soulContent: "one",
-    });
+    const soul = await loadSaved("zen", link);
+
+    expect(soul.path).toBe(link);
+    expect(textsOf(soul)).toStrictEqual({ soulContent: "one" });
 
     fs.rmSync(link);
     fs.symlinkSync(at("~/dev/two"), link);

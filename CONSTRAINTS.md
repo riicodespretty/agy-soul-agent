@@ -18,7 +18,7 @@ This is the quality bar of the repository. Only the maintainer may lower it. How
 | Branch coverage | 100 | `bun run test --coverage` | CI |
 | Function coverage | 100 | `bun run test --coverage` | CI |
 | Statement coverage | 100 | `bun run test --coverage` | CI |
-| Mutation score of the pure modules | 100 | `bunx stryker run` | CI |
+| Mutation score | 100 | `vp exec stryker run` | CI |
 
 The bar of the first five is 0. The next three are upper limits, and the last five are lower limits in percent.
 
@@ -27,9 +27,13 @@ The bar of the first five is 0. The next three are upper limits, and the last fi
 - **Skipped tests** are lint errors too: `vite.config.ts` forbids `.skip`, `.skipIf`, `.runIf`, `.todo` and `.only` in `*.test.ts`, `*.test-utils.ts` and `test/`.
 - **Suppressions** are comments that turn a check off, such as `@ts-ignore` or `oxlint-disable`.
 - **Coverage** leaves out `src/bin/`: `test/bundle.test.ts` covers these files in a child process.
-- **The pure modules** are the files in `mutate` of `stryker.config.json`.
+- **The mutation score** is the share of mutants that the tests detect. A mutant is a copy of the code with one small change. It counts every production file in `src/` except `src/bin/`. The files and the limit are in `stryker.config.json`.
+- **Mutants that no test decides** are not allowed. No mutant may end in a timeout. A runtime error is allowed only for a static mutant that stops a module from loading. Stryker does not fail on either of them, but CI fails on a timeout and on a runtime error of a mutant that is not static. [The rationale of the unit tests](docs/code-rationale/code-rationale-unit-tests.md) explains static mutants.
 - **The pre-commit hook** repairs and checks the staged files. The gate keeps the same command and runs it on all files.
-- **The gate** is `gate run` of the `go` skill. Its commands are in `.go-factory.json`. CI runs every check in the table too, except the floor guard.
+- **The gate** is `gate run` of the `go` skill. Its commands are in `.go-factory.json`. It runs mutation tests only on the changed files.
+- **CI** is `.github/workflows/ci.yml`. It runs on each pull request, on each push to `main`, and by hand. The job `checks` runs `vp check`, `bunx tsc --noEmit` and `bun run test --coverage`. The job `mutation` runs the mutation tests in four parts, and the part `rest` takes each file that no other part names. The job `ci` passes only when both of them passed. CI does not run the floor guard.
+- **The required check** is `ci`. `main` requires it once the maintainer has applied the ruleset. Admins can bypass it for a release.
+- **A pull request from `wiki-sync`** starts no check by itself, because the workflow token opens it. Push one commit to its branch to start `ci`.
 - **The floor guard** is a part of the gate. It compares a branch with `main`, and fails on a new suppression or a deleted test. It does not count `it.effect` tests, so review must look for deleted ones.
 
 ## Project rules
@@ -46,7 +50,6 @@ The bar of the first five is 0. The next three are upper limits, and the last fi
 Before its date, turn the gate on or give it a new reason and date.
 
 - **Separate format and lint slots**, until 2027-03-26. `vp check` runs both, so `.go-factory.json` turns them off.
-- **Mutation tests for the other modules**, until 2027-03-26. They do file work, and coverage guards them.
 - **Dead code**, until 2027-03-26. Knip is not installed. The type check finds unused locals and parameters, but no unused exports.
 - **Security scan**, until 2027-03-26. The repository has no scanner of its own. The gate would run any scanner that it finds on the machine, so `.go-factory.json` turns this one off.
 - **A separate end-to-end slot**, until 2027-03-26. `test/bundle.test.ts` runs in `bun run test`.

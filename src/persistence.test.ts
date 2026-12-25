@@ -65,6 +65,21 @@ describe(ActiveSoulPersistence, () => {
     expect(readdirSync(at(FOLDER))).toStrictEqual(["active-soul.json"]);
   });
 
+  it.each<ActiveSoul["heartbeatMode"]>(["off", "lite", "full", 1])(
+    "keeps the heartbeat mode %s",
+    async (heartbeatMode) => {
+      stubFolders();
+      const persistence = createPersistence();
+      const soul = { ...SOUL, heartbeatMode };
+
+      await persistence.save(soul);
+
+      await expect(persistence.load()).resolves.toStrictEqual(
+        Option.some(soul)
+      );
+    }
+  );
+
   it("finds the file through HOME at the time of each call", async () => {
     const first = stubFolders();
     const persistence = createPersistence();

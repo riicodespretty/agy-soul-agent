@@ -6,7 +6,10 @@ import { Effect } from "effect";
 import { SoulLoadError } from "./errors";
 import { stubFolders } from "./folders.test-utils";
 import { inOrder } from "./in-order.test-utils";
+import { SoulSpecLoader } from "./loader";
 import { keysOf, openLoader, recordCalls, textsOf } from "./loader.test-utils";
+import { ActiveSoulPersistence } from "./persistence";
+import { RuleFile } from "./rule-file";
 
 const SEARCH_FOLDERS = [
   "~/.gemini/souls",
@@ -18,6 +21,15 @@ const SEARCH_FOLDERS = [
   ".agents/souls",
   "./souls",
 ];
+
+describe(SoulSpecLoader, () => {
+  it("has its own service key, so that no other service replaces it", () => {
+    const keys = [SoulSpecLoader.key, ActiveSoulPersistence.key, RuleFile.key];
+
+    expect(new Set(keys).size).toBe(3);
+    expect(keys).not.toContain("");
+  });
+});
 
 describe("SoulSpecLoader.load", () => {
   it("takes a soul from the first of the eight search folders that has its key", async () => {

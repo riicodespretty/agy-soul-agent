@@ -8,9 +8,10 @@
   "timeoutFactor": 1.5,
   "dryRunTimeoutMinutes": 15,
   "mutate": [
-    "src/system-prompt.ts",
-    "src/heartbeat-schedule.ts",
-    "src/rule-text.ts"
+    "src/**/*.ts",
+    "!src/bin/**/*.ts",
+    "!src/**/*.test.ts",
+    "!src/**/*.test-utils.ts"
   ],
   "reporters": ["progress", "clear-text", "html", "json"],
   "htmlReporter": { "fileName": "reports/mutation/mutation.html" },

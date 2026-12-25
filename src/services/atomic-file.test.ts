@@ -3,10 +3,12 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { setImmediate } from "node:timers/promises";
 
 import { Effect, Exit, Layer } from "effect";
 import { FileSystem } from "effect/FileSystem";
@@ -18,14 +20,16 @@ import { writeFileAtomic } from "./atomic-file";
 const write = async (
   file: string,
   text: string,
-  change: (fs: FileSystem) => Partial<FileSystem> = () => ({})
+  change: (fs: FileSystem) => Partial<FileSystem> = () => ({}),
+  signal?: AbortSignal
 ) =>
   await createTestRuntime(Layer.empty).runtime.runPromiseExit(
     Effect.gen(function* writeText() {
       const fs = yield* FileSystem;
 
       yield* writeFileAtomic({ ...fs, ...change(fs) }, file, text);
-    })
+    }),
+    { signal }
   );
 
 describe(writeFileAtomic, () => {
@@ -128,6 +132,40 @@ describe(writeFileAtomic, () => {
 
     expect(Exit.isFailure(exit)).toBeTruthy();
     expect(readFileSync(at("a/soul.json"), "utf-8")).toBe("old");
+    expect(readdirSync(at("a"))).toStrictEqual(["soul.json"]);
+  });
+
+  it("leaves no temporary file when the write ends after an interrupt", async () => {
+    const at = stubFolders({ "a/soul.json": "old" });
+    const interrupt = new AbortController();
+    let lateWrite = Promise.resolve();
+
+    const writeLate = async (file: string, text: string) => {
+      await setImmediate();
+      interrupt.abort();
+      await setImmediate();
+      writeFileSync(file, text);
+    };
+
+    await write(
+      at("a/soul.json"),
+      "new",
+      () => ({
+        remove: (file) =>
+          Effect.sync(() => {
+            rmSync(file, { force: true });
+          }),
+        writeFileString: (file, text) =>
+          Effect.promise(async () => {
+            lateWrite = writeLate(file, text);
+            await lateWrite;
+          }),
+      }),
+      interrupt.signal
+    );
+
+    await lateWrite;
+
     expect(readdirSync(at("a"))).toStrictEqual(["soul.json"]);
   });
 

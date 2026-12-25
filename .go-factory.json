@@ -7,7 +7,7 @@
     "typecheck": ["bunx", "tsc", "--noEmit"],
     "test_fast": ["bun", "run", "test"],
     "test_integration": ["bun", "run", "test", "--coverage"],
-    "mutation": ["bunx", "stryker", "run"],
+    "mutation": ["vp", "exec", "stryker", "run"],
     "security": null
   },
   "import_rules": [],

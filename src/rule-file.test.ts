@@ -179,6 +179,18 @@ describe(RuleFile, () => {
     expect(existsSync(at("~/.gemini"))).toBeFalsy();
   });
 
+  it("does not write when it cannot look for the plugin", async () => {
+    const at = stubFolders({ [PLUGIN]: "a file in place of the plugin" });
+
+    await expect(
+      createRuleFile().writeFailure("Stay calm.")
+    ).resolves.toMatchObject({
+      _tag: "FileSystemError",
+      message: `Failed to read ${at(PLUGIN)}/plugin.json: BadResource`,
+      path: `${at(PLUGIN)}/plugin.json`,
+    });
+  });
+
   it("clears the rule file, also when there is none", async () => {
     const at = stubFolders(INSTALLED);
     const rule = createRuleFile();

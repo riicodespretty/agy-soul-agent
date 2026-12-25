@@ -28,20 +28,35 @@ jobs:
         run: bun run test --coverage
 
   mutation:
+    name: mutation (${{ matrix.shard }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: types
+            mutate: src/types.ts
+          - shard: loader
+            mutate: src/loader.ts
+          - shard: system-prompt
+            mutate: src/system-prompt.ts
+          - shard: rest
+            mutate: src/**/*.ts,!src/bin/**/*.ts,!src/**/*.test.ts,!src/**/*.test-utils.ts,!src/types.ts,!src/loader.ts,!src/system-prompt.ts
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Mutation score
-        run: vp run test.mutation
+        env:
+          MUTATE: ${{ matrix.mutate }}
+        run: vp run test.mutation --mutate "$MUTATE"
       - name: Fail on a mutant that no test decided
         run: |
           jq -e '[.files | to_entries[] | .key as $file | .value.mutants[] | select(.status == "Timeout" or (.status == "RuntimeError" and (.static | not))) | "\($file):\(.location.start.line)"] | if . == [] then true else error("Not decided by a test: " + join(", ")) end' reports/mutation/mutation.json
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: mutation-report
+          name: mutation-report-${{ matrix.shard }}
           path: reports/mutation
 
   ci:

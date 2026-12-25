@@ -34,7 +34,8 @@ export const writeFileAtomic = (fs: FileSystem, file: string, text: string) =>
     yield* fs.makeDirectory(folder, { recursive: true });
     yield* fs.writeFileString(temporary, text).pipe(
       Effect.andThen(() => fs.rename(temporary, file)),
-      Effect.onError(() => Effect.ignore(fs.remove(temporary, { force: true })))
+      Effect.uninterruptible,
+      Effect.onError(() => Effect.ignore(fs.remove(temporary)))
     );
   }).pipe(Effect.mapError(fileFailure("write", file)));
 
