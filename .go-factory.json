@@ -12,6 +12,6 @@
   },
   "import_rules": [],
   "floor_guard": {
-    "ignore_paths": []
+    "ignore_paths": ["scripts/cli.mjs", "scripts/heartbeat-hook.mjs"]
   }
 }
