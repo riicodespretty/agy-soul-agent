@@ -1,0 +1,4 @@
+# .gitignore hides dotfile directories under src/ from git;
+# .fdignore re-includes them so file pickers built on fd
+# can still find them.
+!src/.*

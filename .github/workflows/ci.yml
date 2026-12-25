@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - id: setup
+        uses: ./.github/actions/setup
+      - run: vp check
+      - if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: bunx tsc --noEmit
+      - if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: bun run test --coverage
+
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Mutation score
+        run: vp run test.mutation
+      - name: Fail on a mutant that no test decided
+        run: |
+          jq -e '[.files | to_entries[] | .key as $file | .value.mutants[] | select(.status == "Timeout" or (.status == "RuntimeError" and (.static | not))) | "\($file):\(.location.start.line)"] | if . == [] then true else error("Not decided by a test: " + join(", ")) end' reports/mutation/mutation.json
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-report
+          path: reports/mutation
+
+  ci:
+    if: ${{ always() }}
+    needs: [checks, mutation]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pass only when every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "$RESULTS" = "success success"
