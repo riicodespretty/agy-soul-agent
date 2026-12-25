@@ -18,6 +18,8 @@ The flags must come before the path of the script. After it, they would be argum
 
 Every command in `skills/soul/SKILL.md` and `README.md` has the flags. The first line of both bundles has them too, for a direct start. It needs `env -S`, because Linux gives all text after `env` to it as one argument. `test/bundle.test.ts` takes the commands from the two files and runs them in folders with hostile files.
 
+The skill puts the name of a soul in single quotes. A cloned project can hold a folder with a name such as `$(sh setup.sh)`, and a shell runs that text inside double quotes.
+
 ### Why the command line does not start in the plugin folder
 
 A start in the plugin folder would keep out all files of the workspace, without a flag. But there are three problems:
