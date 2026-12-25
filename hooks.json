@@ -1,0 +1,11 @@
+{
+  "agy-soul-heartbeat": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "bun ./scripts/heartbeat-hook.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}
