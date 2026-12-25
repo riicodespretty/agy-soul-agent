@@ -35,6 +35,7 @@ The bar of the first five is 0. The next three are upper limits, and the last fi
 - **The required check** is `ci`. `main` requires it once the maintainer has applied the ruleset. Admins can bypass it for a release.
 - **A pull request from `wiki-sync`** starts no check by itself, because the workflow token opens it. Push one commit to its branch to start `ci`.
 - **The floor guard** is a part of the gate. It compares a branch with `main`, and fails on a new suppression or a deleted test. It does not count `it.effect` tests, so review must look for deleted ones.
+- **The floor guard leaves out the bundles** `scripts/cli.mjs` and `scripts/heartbeat-hook.mjs`, because the Effect library in them holds the text `Not implemented`. `test/bundle.test.ts` compares the bundles with the source.
 
 ## Project rules
 
