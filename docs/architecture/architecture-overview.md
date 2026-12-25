@@ -51,7 +51,7 @@ The code is written in [Effect](https://effect.website): services, layers, schem
 
 `use` and `sync` save the soul last. When the rule file cannot be written, the saved soul stays as it was.
 
-The command lines start Bun with flags that keep out the `bunfig.toml` and the `.env` of the workspace. [The rationale of the command line](../code-rationale/code-rationale-command-line.md) has the reasons.
+The command lines start Bun with flags that keep out the `bunfig.toml`, the `.env` and the `tsconfig.json` of the workspace. [The rationale of the command line](../code-rationale/code-rationale-command-line.md) has the reasons.
 
 Results go to stdout. Warnings and errors go to stderr. A command that fails prints nothing to stdout and exits with 1.
 

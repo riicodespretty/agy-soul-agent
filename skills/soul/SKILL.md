@@ -10,14 +10,14 @@ A soul is a persona in the SoulSpec format. Run the one command that matches wha
 
 | The user types | Run |
 | --- | --- |
-| `/soul <name> [flags]` | `bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs use "<name>" [flags]` |
-| `/soul list` | `bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs list` |
-| `/soul info [--full]` | `bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs info [--full]` |
-| `/soul heartbeat <mode>` | `bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs heartbeat <mode>` |
-| `/soul sync` | `bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs sync` |
-| `/soul clear` | `bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs clear` |
+| `/soul <name> [flags]` | `bun --config=/dev/null --no-env-file --tsconfig-override=/dev/null ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs use "<name>" [flags]` |
+| `/soul list` | `bun --config=/dev/null --no-env-file --tsconfig-override=/dev/null ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs list` |
+| `/soul info [--full]` | `bun --config=/dev/null --no-env-file --tsconfig-override=/dev/null ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs info [--full]` |
+| `/soul heartbeat <mode>` | `bun --config=/dev/null --no-env-file --tsconfig-override=/dev/null ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs heartbeat <mode>` |
+| `/soul sync` | `bun --config=/dev/null --no-env-file --tsconfig-override=/dev/null ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs sync` |
+| `/soul clear` | `bun --config=/dev/null --no-env-file --tsconfig-override=/dev/null ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs clear` |
 
-Keep both flags before the path. Without them, Bun runs code and loads variables from the workspace.
+Keep all three flags before the path. Without them, Bun runs code and loads variables from the workspace.
 
 For `/soul` alone, run `list` and ask which soul the user wants.
 

@@ -1,4 +1,4 @@
-#!/usr/bin/env -S bun --config=/dev/null --no-env-file
+#!/usr/bin/env -S bun --config=/dev/null --no-env-file --tsconfig-override=/dev/null
 import { text } from "node:stream/consumers";
 
 import { runMain } from "@effect/platform-node/NodeRuntime";

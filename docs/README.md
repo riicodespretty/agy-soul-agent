@@ -50,5 +50,5 @@ Reasons that would make a long code comment go here.
 | [Loader](code-rationale/code-rationale-loader.md) | `src/loader.ts` and `src/services/soul-fs.ts` | In which order souls are found, which files are not read, and why the saved soul loads only from its origin |
 | [Hook](code-rationale/code-rationale-hook.md) | `src/hook.ts` and `src/bin/heartbeat-hook.ts` | What the hook checks, and why it never fails |
 | [Rule file](code-rationale/code-rationale-rule-file.md) | `src/rule-file.ts`, `src/rule-text.ts` and `src/services/atomic-file.ts` | How the rule file is replaced, and why a linked `rules/` folder is refused |
-| [Command line](code-rationale/code-rationale-command-line.md) | `skills/soul/SKILL.md`, `src/bin/`, `src/printable-text.ts` and `src/logger.ts` | Why Bun starts with two flags, and why no control character reaches the terminal |
+| [Command line](code-rationale/code-rationale-command-line.md) | `skills/soul/SKILL.md`, `src/bin/`, `src/printable-text.ts` and `src/logger.ts` | Why Bun starts with three flags, and why no control character reaches the terminal |
 | [Unit tests](code-rationale/code-rationale-unit-tests.md) | The tests in `src/` | Why the tests replace `HOME`, and how the mutation tests run |

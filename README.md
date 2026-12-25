@@ -9,7 +9,7 @@ One soul is active at a time, for all projects. The plugin does not change `~/.g
 
 ## Install
 
-You need [Bun](https://bun.sh) 1.3.3 or later. `bun` must be on the `PATH` of the shell or the app that starts `agy`, because the `/soul` commands and the heartbeats run with it.
+You need [Bun](https://bun.sh) 1.3.3 or later. `bun` must be on the `PATH` of the shell or the app that starts `agy`, because the `/soul` commands and the heartbeats run with it. Before version 1.4.3, Bun prints an extra line with `Internal error: directory mismatch` at each `/soul` command. It does no harm.
 
 Install the plugin from GitHub:
 
@@ -57,16 +57,16 @@ A change of the persona loads in a new session. A session that is already open k
 The same commands work in a terminal, where `use <name>` activates a soul:
 
 ```bash
-bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs list
-bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs use bodhisattva-coder --level 3 --heartbeat lite
-bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs info
-bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs info --full
-bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs heartbeat full
-bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs sync
-bun --config=/dev/null --no-env-file ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs clear
+bun --config=/dev/null --no-env-file --tsconfig-override=/dev/null ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs list
+bun --config=/dev/null --no-env-file --tsconfig-override=/dev/null ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs use bodhisattva-coder --level 3 --heartbeat lite
+bun --config=/dev/null --no-env-file --tsconfig-override=/dev/null ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs info
+bun --config=/dev/null --no-env-file --tsconfig-override=/dev/null ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs info --full
+bun --config=/dev/null --no-env-file --tsconfig-override=/dev/null ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs heartbeat full
+bun --config=/dev/null --no-env-file --tsconfig-override=/dev/null ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs sync
+bun --config=/dev/null --no-env-file --tsconfig-override=/dev/null ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs clear
 ```
 
-Keep the two flags. Without them, Bun runs the `preload` scripts of a `bunfig.toml` in the working folder and loads its `.env`, so a project that you cloned could run its own code.
+Keep the three flags. Without them, Bun uses the `bunfig.toml`, the `.env` and the `tsconfig.json` of the working folder, so a project that you cloned could run its own code.
 
 ## Search folders
 
