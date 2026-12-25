@@ -92,6 +92,7 @@ export default defineConfig({
                     "node:child_process",
                     "child_process",
                     "effect/process",
+                    "effect/process/**",
                   ],
                   message: "The plugin must not start other programs.",
                 },
