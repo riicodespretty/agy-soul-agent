@@ -66,7 +66,7 @@ bun --config=/dev/null --no-env-file --tsconfig-override=/dev/null ~/.gemini/con
 bun --config=/dev/null --no-env-file --tsconfig-override=/dev/null ~/.gemini/config/plugins/agy-soul-agent/scripts/cli.mjs clear
 ```
 
-Keep the three flags. Without them, Bun uses the `bunfig.toml`, the `.env` and the `tsconfig.json` of the working folder, so a project that you cloned could run its own code.
+Keep the three flags. Without them, Bun uses the `bunfig.toml`, the `.env` and the `tsconfig.json` of the working folder, so a project that you cloned could run its own code. The flags work on Bun itself. If your `bun` is a launcher that picks a version of Bun for each project, the project can affect it before the flags count. Then put a real `bun` first on the `PATH`, or use `/soul` only in projects that you trust.
 
 ## Search folders
 

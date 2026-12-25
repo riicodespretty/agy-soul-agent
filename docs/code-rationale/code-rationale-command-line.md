@@ -29,6 +29,7 @@ A start in the plugin folder would keep out all files of the workspace, without 
 ### Limits
 
 - The flags close the ways that are known today. A new version of Bun could read another file. The test covers only the files in its list, `HOSTILE_FILES`, and only the version of Bun that runs it. Add a case for each new way.
+- The flags work on Bun itself. A launcher with the name `bun`, which picks a version of Bun for each project, reads files of the project before it starts Bun. No flag of the plugin can change that, so the README tells the user.
 - Windows is not tested, neither the flags with `/dev/null` nor the first line of the scripts.
 
 ## The hook command has no flags
