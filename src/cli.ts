@@ -11,6 +11,8 @@ import { RULE_CAP_BYTES, ruleSize } from "./rule-text";
 import { hasText } from "./types";
 import type { ActiveSoul } from "./types";
 
+const HEARTBEAT_MODES = "off, lite, full, or N for every N model calls";
+
 const HeartbeatModeArgumentSchema = S.Union([
   S.Literals(["off", "lite", "full"]),
   S.NumberFromString.check(S.isInt(), S.isGreaterThan(0)),
@@ -107,7 +109,7 @@ const useCommand = Command.make(
       Flag.withDefault(3)
     ),
     heartbeat: Flag.String("heartbeat").pipe(
-      Flag.withDescription("off, lite, full, or N for every N model calls"),
+      Flag.withDescription(HEARTBEAT_MODES),
       Flag.withSchema(HeartbeatModeArgumentSchema),
       Flag.optional
     ),
@@ -173,7 +175,7 @@ const heartbeatCommand = Command.make(
   "heartbeat",
   {
     mode: Argument.String("mode").pipe(
-      Argument.withDescription("off, lite, full, or N for every N model calls"),
+      Argument.withDescription(HEARTBEAT_MODES),
       Argument.withSchema(HeartbeatModeArgumentSchema)
     ),
   },

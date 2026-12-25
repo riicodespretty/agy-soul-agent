@@ -3,11 +3,11 @@ import os from "node:os";
 import { Effect, Option, Schema as S } from "effect";
 import type { FileSystem } from "effect/FileSystem";
 import { Path } from "effect/Path";
-import type { PlatformError } from "effect/PlatformError";
 
 import { FileSystemError, ManifestParseError } from "../errors";
 import { hasText, SoulManifestDataSchema } from "../types";
 import type { SoulManifest } from "../types";
+import { fileFailure } from "./atomic-file";
 
 /** The home folder that `env` names, or else the one that the system reports. */
 export const resolveOsHomeDir = (env: NodeJS.ProcessEnv) =>
@@ -70,13 +70,6 @@ export const parseManifest = (raw: S.Json, file: string) => {
   );
 };
 
-const readError = (path: string) => (cause: PlatformError) =>
-  new FileSystemError({
-    message: `Failed to read ${path}: ${cause.reason._tag}`,
-    path,
-    cause,
-  });
-
 const readRegularFile = (fs: FileSystem, realPath: string, path: string) =>
   Effect.gen(function* readFile() {
     const { type } = yield* fs.stat(realPath);
@@ -91,7 +84,7 @@ const readRegularFile = (fs: FileSystem, realPath: string, path: string) =>
     return yield* fs.readFileString(realPath);
   }).pipe(
     Effect.catchTag("PlatformError", (cause) =>
-      Effect.fail(readError(path)(cause))
+      Effect.fail(fileFailure("read", path)(cause))
     )
   );
 
@@ -136,7 +129,7 @@ export const readSoulFile = (fs: FileSystem, folder: string, file: string) => {
     return yield* readRegularFile(fs, realPath, path);
   }).pipe(
     Effect.catchTag("PlatformError", (cause) =>
-      Effect.fail(readError(path)(cause))
+      Effect.fail(fileFailure("read", path)(cause))
     )
   );
 };

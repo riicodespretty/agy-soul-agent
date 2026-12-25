@@ -21,8 +21,7 @@ const factLines = (facts: Record<string, Fact | undefined>) =>
     return text ? [`${label}: ${text}`] : [];
   });
 
-/** One line for each safety law, by priority. */
-export const lawLines = ({ safety }: SoulManifest) =>
+const lawLines = ({ safety }: SoulManifest) =>
   (safety?.laws ?? []).map(
     ({ priority, rule, enforcement, scope }) =>
       `- Priority ${priority} (${enforcement}, scope: ${scope}): ${onOneLine(rule)}`
