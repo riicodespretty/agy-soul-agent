@@ -1,0 +1,14 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "agy-soul-agent",
+  "displayName": "Soul Agent",
+  "version": "0.1.0",
+  "description": "Give Antigravity a SoulSpec persona: activate a soul with /soul, load it in every session, and repeat its heartbeat while the agent works.",
+  "author": {
+    "name": "riicodespretty",
+    "url": "https://github.com/riicodespretty"
+  },
+  "repository": "https://github.com/riicodespretty/agy-soul-agent",
+  "license": "MIT",
+  "keywords": ["persona", "soul", "soulspec", "clawsouls"]
+}

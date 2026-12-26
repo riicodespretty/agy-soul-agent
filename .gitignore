@@ -1,5 +1,44 @@
-node_modules/
-dist/
-.DS_Store
+# Logs
+logs
 *.log
-.active-soul.json
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+coverage/
+reports/
+.stryker-tmp/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local-only: vendored sources and agent scaffolding
+src/.effect/
+src/.source/
+.agents/
+review-*.md
+research*.md
+scout-*.md
+oracle-*.md
+progress.md
+context.md
+
+# Build artifacts and scaffolding
+.lean-ctx/
+
+# A rendered soul, which must never be committed
+/rules/
